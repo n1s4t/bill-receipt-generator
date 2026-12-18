@@ -51,6 +51,7 @@ th{background:var(--navy);color:#fff;text-align:left;padding:8px;font-weight:600
 th.n,td.n{text-align:right}td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
 .sum{margin:14px 0 0 auto;width:min(100%,320px);font-size:13px}
 .sum div{display:flex;justify-content:space-between;gap:12px;padding:4px 0}.sum div> :last-child{text-align:right}.rh>div,.meta>div{min-width:0}
+.sum .tax-detail{display:block;color:var(--mute);font-size:11px;line-height:1.45;margin-top:2px}
 .sum .g{border-top:2px solid var(--navy);margin-top:6px;padding-top:8px;font-size:16px;font-weight:800;color:var(--navy)}
 .sum .b{background:var(--blue-soft);border-radius:8px;padding:8px;font-weight:800;color:var(--navy)}
 .badge{display:inline-block;padding:3px 10px;border-radius:99px;font-weight:700;font-size:12px}
@@ -327,7 +328,7 @@ function update() {
   <div class="sum">
    <div><span>Subtotal</span><span>${money(c.gross)}</span></div>
    ${c.discount > 0 ? `<div><span>Discount</span><span>−${money(c.discount)}</span></div>` : ''}
-   ${c.convertedUsd > 0 ? `<div><span>Ad spend tax (${c.manualTax ? 'manual' : c.taxPct + '%'})</span><span>${money(c.tax)}</span></div>` : ''}
+   ${c.convertedUsd > 0 ? `<div><span>Ad spend tax (${c.manualTax ? 'manual' : c.taxPct + '%'})<small class="tax-detail">On ad spend only: ${money(c.convertedUsd)}</small></span><span>${money(c.tax)}</span></div>` : ''}
    ${s.cashout ? `<div><span>Cash-out charge (2%)</span><span>${money(c.cashout)}</span></div>` : ''}
    <div class="g"><span>Grand total</span><span>${money(c.finalTotal)}</span></div>
    <div><span>Amount paid</span><span>${fmt(c.paidEntered, P)}</span></div>
