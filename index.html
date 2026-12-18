@@ -106,14 +106,14 @@ th.n,td.n{text-align:right}td{padding:8px;border-bottom:1px solid var(--line);ve
   <button class="sec" id="addRow" type="button">+ Add row</button>
  </div>
 
- <div class="card"><h2>Exchange Rates, Tax, and Payment</h2>
-  <div class="toggle"><input type="checkbox" id="extraOn"><label for="extraOn">Add a USD amount (optional)</label></div>
+ <div class="card"><h2>Ad spend and tax</h2>
+  <div class="toggle"><input type="checkbox" id="extraOn"><label for="extraOn">Add ad spend (USD, optional)</label></div>
   <div id="extraBody" hidden style="margin-top:14px">
    <div class="grid">
-    <div><label for="usd">USD Amount</label><input id="usd" type="number" min="0" step="0.01" placeholder="0.00"></div>
+    <div><label for="usd">Ad spend (USD)</label><input id="usd" type="number" min="0" step="0.01" placeholder="0.00"></div>
     <div><label for="rate">USD to BDT Rate</label><input id="rate" type="number" min="0" step="any" placeholder="e.g. 141.70"><div class="hint">Entered by you. Never fetched or changed automatically.</div></div>
-    <div><label for="taxPct">Tax rate (%)</label><input id="taxPct" type="number" min="0" step="any" value="15" aria-describedby="taxHint"><div class="hint" id="taxHint">Applied only to the converted USD amount. Enter 0 for no tax.</div></div>
-    <div><label for="taxAmt">Tax amount override (BDT)</label><input id="taxAmt" type="number" min="0" step="0.01" placeholder="Calculated automatically"><div class="hint" id="taxAmountHint">Leave blank to use the rate. Enter an amount to override it.</div></div>
+    <div><label for="taxPct">Ad spend tax rate (%)</label><input id="taxPct" type="number" min="0" step="any" value="15" aria-describedby="taxHint"><div class="hint" id="taxHint">Only the ad spend converted to BDT is taxed. Service and expense rows are never taxed. Enter 0 for no tax.</div></div>
+    <div><label for="taxAmt">Ad spend tax amount (BDT, optional override)</label><input id="taxAmt" type="number" min="0" step="0.01" placeholder="Calculated automatically"><div class="hint" id="taxAmountHint">Leave blank to calculate tax from the ad spend rate, or enter your own BDT tax amount.</div></div>
    </div>
   </div>
   <p class="hint" id="usdFormula" style="margin:12px 0 0;white-space:pre-line"></p>
@@ -156,11 +156,11 @@ const num = v => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n :
 /**
  * The receipt currency S is the currency selected in Services and Expenses. Nothing is converted
  * automatically: service rows, subtotal, discount, cash-out and total are all in S.
- * Step 1  convertedUsd   = USD Amount × USD to BDT Rate   (optional section; it produces BDT, so it is
+ * Step 1  convertedUsd   = Ad spend (USD) × USD to BDT Rate   (optional section; it produces BDT, so it is
  *                           included only when S is BDT, and skipped when the section is off)
  * Step 2  gross          = Σ(qty × unit) + convertedUsd    (each expense counted once)
  *         subtotal       = gross − discount                 (discount capped at gross)
- * Step 3  tax            = convertedUsd × the entered tax rate (or the manual tax amount override) — tax applies ONLY to the converted USD amount,
+ * Step 3  tax            = convertedUsd × the entered tax rate (or the manual tax amount override) — tax applies ONLY to the converted ad spend,
  *                           never to Services and Expenses, and is added nowhere else
  * Step 4  totalWithTax   = subtotal + tax
  * Step 5  cashoutCharge  = totalWithTax × 2%  (only if toggle on; separate from tax, never taxed)
@@ -240,14 +240,14 @@ function numericErrors() {
     if (invalid(r.querySelector('.ru'))) e.push(`Row ${i+1}: unit price cannot be negative or invalid.`);
   });
   const ex = $('extraOn').checked && $('svcCur').value === 'BDT';
-  [...(ex ? [['usd','USD Amount'],['rate','USD to BDT Rate'],['taxPct','Tax rate'],['taxAmt','Tax amount']] : []),['discount','Discount'],['paid','Amount paid'],['payRate','Conversion rate']].forEach(([id,n]) => { if (invalid($(id))) e.push(`${n} is invalid. Enter a non-negative number with the allowed decimal precision.`); });
-  if (ex && num($('usd').value) > 0 && $('taxPct').value === '' && $('taxAmt').value === '') e.push('Enter a tax rate (0 for no tax) or a tax amount override.');
-  if (ex && num($('usd').value) === 0 && num($('taxAmt').value) > 0) e.push('A tax amount override requires a USD amount.');
+  [...(ex ? [['usd','Ad spend (USD)'],['rate','USD to BDT Rate'],['taxPct','Ad spend tax rate'],['taxAmt','Ad spend tax amount']] : []),['discount','Discount'],['paid','Amount paid'],['payRate','Conversion rate']].forEach(([id,n]) => { if (invalid($(id))) e.push(`${n} is invalid. Enter a non-negative number with the allowed decimal precision.`); });
+  if (ex && num($('usd').value) > 0 && $('taxPct').value === '' && $('taxAmt').value === '') e.push('Enter an ad spend tax rate (0 for no tax) or a manual tax amount.');
+  if (ex && num($('usd').value) === 0 && num($('taxAmt').value) > 0) e.push('A manual ad spend tax amount requires a positive ad spend amount.');
   const c = calculate(readState());
   if ([...c.lines.map(l => l.amount), c.gross, c.tax, c.finalTotal, c.paidEntered, c.paidInS, c.balance].some(v => v !== null && (!Number.isFinite(v) || Math.abs(v) > Number.MAX_SAFE_INTEGER / 100))) e.push('Amounts are too large to calculate safely.');
   if (num($('discount').value) > c.gross) e.push('Discount cannot exceed the subtotal.');
   // The USD to BDT Rate is required only when a USD amount actually joins the (BDT) receipt.
-  if (ex && $('svcCur').value === 'BDT' && num($('usd').value) > 0 && num($('rate').value) <= 0) e.push('Enter a USD to BDT Rate greater than 0 to convert the USD Amount.');
+  if (ex && $('svcCur').value === 'BDT' && num($('usd').value) > 0 && num($('rate').value) <= 0) e.push('Enter a USD to BDT Rate greater than 0 to convert the ad spend.');
   return e;
 }
 function requiredErrors(c) {
@@ -300,15 +300,15 @@ function update() {
   $('paidNote').textContent = P === S || s.paid === '' || num(s.paid) === 0 ? ''
     : c.paidInS !== null ? `Balance uses ${fmt(num(s.paid), P)} × ${formatRate(s.payRate)} = ${fmt(c.paidInS, S)}`
     : 'Shown in ' + P + ' and not converted. Enter a rate below to calculate the balance.';
-  if (s.extra && !c.usdActive) warn.push('The USD amount section adds BDT, so it applies only when Services and Expenses is BDT. It is excluded from this receipt.');
+  if (s.extra && !c.usdActive) warn.push('Ad spend is entered in USD and converted to BDT. Choose BDT as the receipt currency to include the ad spend and its tax.');
   if (P !== S && num(s.paid) > 0 && c.paidInS === null) warn.push(`Amount Paid is in ${P} but the receipt is in ${S}. It is not converted, so the balance is blank until you enter a conversion rate.`);
   $('rateWarn').hidden = !warn.length; $('rateWarn').textContent = warn.join(' ');
   $('taxAmt').placeholder = Number.isFinite(c.autoTax) ? c.autoTax.toFixed(2) : '—';
   $('taxAmountHint').textContent = c.manualTax
-    ? `Using your manual tax amount. Clear it to use the rate (${fmt(c.autoTax, 'BDT')}).`
-    : `Calculated tax: ${fmt(c.autoTax, 'BDT')}. Enter an amount to override it.`;
+    ? `Using your manual ad spend tax amount. Clear it to calculate tax at the entered rate (${fmt(c.autoTax, 'BDT')}).`
+    : `Calculated ad spend tax: ${fmt(c.autoTax, 'BDT')}. Enter an amount to override it.`;
   $('usdFormula').textContent = s.extra && c.usdActive
-    ? `USD Amount × USD to BDT Rate = ${num(s.usd).toFixed(2)} × ${formatRate(s.rate)} = ${fmt(c.convertedUsd, 'BDT')} (amount in BDT)\n${c.manualTax ? 'Manual tax amount' : 'Amount in BDT × ' + c.taxPct + '%'} = ${fmt(c.tax, 'BDT')} (tax)\nAmount in BDT + tax = ${fmt(r2(c.convertedUsd + c.tax), 'BDT')} (final total in BDT for the USD amount)`
+    ? `USD Amount × USD to BDT Rate = ${num(s.usd).toFixed(2)} × ${formatRate(s.rate)} = ${fmt(c.convertedUsd, 'BDT')} (ad spend in BDT)\n${c.manualTax ? 'Manual ad spend tax amount' : 'Ad spend in BDT × ' + c.taxPct + '%'} = ${fmt(c.tax, 'BDT')} (ad spend tax only)\nAd spend in BDT + ad spend tax = ${fmt(r2(c.convertedUsd + c.tax), 'BDT')} (total ad spend including tax)`
     : '';
   document.querySelectorAll('.cc').forEach(x => x.textContent = `(${S})`);
   document.querySelectorAll('.row').forEach((r,i) => r.querySelector('.ra').value = c.lines[i].amount.toFixed(2));
@@ -327,7 +327,7 @@ function update() {
   <div class="sum">
    <div><span>Subtotal</span><span>${money(c.gross)}</span></div>
    ${c.discount > 0 ? `<div><span>Discount</span><span>−${money(c.discount)}</span></div>` : ''}
-   ${c.convertedUsd > 0 ? `<div><span>Tax (${c.manualTax ? 'manual' : c.taxPct + '%'})</span><span>${money(c.tax)}</span></div>` : ''}
+   ${c.convertedUsd > 0 ? `<div><span>Ad spend tax (${c.manualTax ? 'manual' : c.taxPct + '%'})</span><span>${money(c.tax)}</span></div>` : ''}
    ${s.cashout ? `<div><span>Cash-out charge (2%)</span><span>${money(c.cashout)}</span></div>` : ''}
    <div class="g"><span>Grand total</span><span>${money(c.finalTotal)}</span></div>
    <div><span>Amount paid</span><span>${fmt(c.paidEntered, P)}</span></div>

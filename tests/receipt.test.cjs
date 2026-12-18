@@ -245,3 +245,21 @@ for (const [name, overrides, expected] of cases) {
     for (const [key, value] of Object.entries(expected)) assert.equal(result[key], value, key);
   });
 }
+
+test('service and expense rows never change ad spend tax', () => {
+  const original = calculate(base);
+  const changed = calculate({...base, items:[{desc:'Service',qty:4,unit:7000},{desc:'Expense',qty:1,unit:3000}]});
+  assert.equal(changed.tax, original.tax);
+  assert.equal(changed.tax, 150);
+  assert.equal(changed.convertedUsd, 1000);
+});
+test('no ad spend means no tax, even with a manual override', () => {
+  assert.equal(calculate({...base, usd:0, taxAmt:500}).tax, 0);
+  assert.equal(calculate({...base, extra:false, taxAmt:500}).tax, 0);
+});
+test('manual ad spend tax does not scale with services or discounts', () => {
+  const result = calculate({...base, taxAmt:40, items:[{qty:3,unit:8000}],discount:2000});
+  assert.equal(result.tax, 40);
+  assert.equal(result.gross, 25000);
+  assert.equal(result.totalWithTax, 23040);
+});
