@@ -263,3 +263,20 @@ test('manual ad spend tax does not scale with services or discounts', () => {
   assert.equal(result.gross, 25000);
   assert.equal(result.totalWithTax, 23040);
 });
+
+test('separate service and advertising totals reconcile with grand total', () => {
+  const result = calculate({...base, items:[{qty:1,unit:6000}], usd:10, rate:150, taxPct:20, discount:0, cashout:false, paid:0});
+  assert.equal(result.itemsTotal,6000);
+  assert.equal(result.convertedUsd,1500);
+  assert.equal(result.tax,300);
+  assert.equal(result.advertisingTotal,1800);
+  assert.equal(result.finalTotal,7800);
+});
+test('advertising total is zero when no ad spend is included', () => {
+  assert.equal(calculate({...base,extra:false,taxAmt:100}).advertisingTotal,0);
+});
+test('summary applies discounts and cash-out only once', () => {
+  const result = calculate({...base,taxAmt:40});
+  assert.equal(result.advertisingTotal,1040);
+  assert.equal(result.finalTotal,Math.round((result.itemsTotal+result.advertisingTotal-result.discount+result.cashout)*100)/100);
+});

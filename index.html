@@ -51,7 +51,10 @@ th{background:var(--navy);color:#fff;text-align:left;padding:8px;font-weight:600
 th.n,td.n{text-align:right}td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
 .sum{margin:14px 0 0 auto;width:min(100%,320px);font-size:13px}
 .sum div{display:flex;justify-content:space-between;gap:12px;padding:4px 0}.sum div> :last-child{text-align:right}.rh>div,.meta>div{min-width:0}
-.sum .tax-detail{display:block;color:var(--mute);font-size:11px;line-height:1.45;margin-top:2px}
+.receipt-section{margin-top:18px}.receipt-section h4{margin:0 0 8px;font-size:13px;font-weight:800;color:var(--navy)}
+.receipt-section .table-wrap{overflow-x:auto}.receipt-section tfoot td{background:var(--blue-soft);font-weight:800;color:var(--navy);border-bottom:0}
+.advertising{border:1px solid var(--line);border-radius:10px;overflow:hidden}.advertising h4{margin:0;background:var(--navy);color:#fff;padding:9px 10px}.advertising td{padding:8px 10px}
+.sum h4{margin:0 0 6px;font-size:13px;font-weight:800;color:var(--navy)}
 .sum .g{border-top:2px solid var(--navy);margin-top:6px;padding-top:8px;font-size:16px;font-weight:800;color:var(--navy)}
 .sum .b{background:var(--blue-soft);border-radius:8px;padding:8px;font-weight:800;color:var(--navy)}
 .badge{display:inline-block;padding:3px 10px;border-radius:99px;font-weight:700;font-size:12px}
@@ -64,7 +67,7 @@ th.n,td.n{text-align:right}td{padding:8px;border-bottom:1px solid var(--line);ve
 @media print{
  body{background:#fff}.top,.form,.actions-bar,#errs,#toast,.pn{display:none!important}
  .wrap{display:block;padding:0;max-width:none}.preview{position:static}
- .sheet{border:0;border-radius:0;padding:0}.sheet tr,.sum,.bar{break-inside:avoid}.sheet thead{display:table-header-group}.sheet table{overflow:visible}
+ .sheet{border:0;border-radius:0;padding:0}.sheet tr,.sum,.bar,.advertising{break-inside:avoid}.receipt-section h4{break-after:avoid}.sheet thead{display:table-header-group}.sheet table{overflow:visible}
  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
@@ -186,6 +189,7 @@ function calculate(s) {
   const autoTax = r2(convertedUsd * (taxPct / 100));
   const manualTax = convertedUsd > 0 && s.taxAmt != null && String(s.taxAmt).trim() !== '';
   const tax = convertedUsd > 0 ? (manualTax ? r2(num(s.taxAmt)) : autoTax) : 0;
+  const advertisingTotal = r2(convertedUsd + tax);
   const totalWithTax = r2(subtotal + tax);
   const cashout = s.cashout ? r2(totalWithTax * 0.02) : 0;
   const finalTotal = r2(totalWithTax + cashout);
@@ -194,7 +198,7 @@ function calculate(s) {
   const balance = paidInS === null ? null : r2(finalTotal - paidInS);
   let status = '';
   if (paidInS !== null) status = gross > 0 && paidInS >= finalTotal ? 'Paid' : paidInS > 0 ? 'Partially Paid' : 'Unpaid';
-  return {lines, itemsTotal, convertedUsd, gross, discount, subtotal, taxPct, autoTax, manualTax, tax, totalWithTax, cashout, finalTotal, paidEntered, paidInS, balance, status, usdActive};
+  return {lines, itemsTotal, convertedUsd, gross, discount, subtotal, taxPct, autoTax, manualTax, tax, advertisingTotal, totalWithTax, cashout, finalTotal, paidEntered, paidInS, balance, status, usdActive};
 }
 
 /* ============ STATE & HELPERS ============ */
@@ -315,7 +319,7 @@ function update() {
   document.querySelectorAll('.row').forEach((r,i) => r.querySelector('.ra').value = c.lines[i].amount.toFixed(2));
   showErrors(numericErrors());
 
-  const rows = c.lines.filter(l => l.amount > 0 || l.desc).map(l => `<tr><td>${esc(l.desc || 'Service')}</td><td class="n">${num(l.qty)}</td><td class="n">${money(l.unitPrice)}</td><td class="n">${money(l.amount)}</td></tr>`).join('') + (c.convertedUsd > 0 ? `<tr><td>Ad spend</td><td class="n">1</td><td class="n">${money(c.convertedUsd)}</td><td class="n">${money(c.convertedUsd)}</td></tr>` : '');
+  const rows = c.lines.filter(l => l.amount > 0 || l.desc).map(l => `<tr><td>${esc(l.desc || 'Service')}</td><td class="n">${num(l.qty)}</td><td class="n">${money(l.unitPrice)}</td><td class="n">${money(l.amount)}</td></tr>`).join('');
   const cls = c.status.split(' ')[0], inv = $('invNo').value;
   const d = $('invDate').value ? new Date($('invDate').value + 'T00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : '—';
 
@@ -324,11 +328,22 @@ function update() {
    <div class="t">RECEIPT<div class="m" style="font-weight:600">${esc(inv)}</div><div class="m" style="font-weight:600">${d}</div></div></div>
   <div class="meta"><div><b>Billed to</b>${esc($('client').value || 'Client name')}${$('clientEmail').value ? '<br>' + esc($('clientEmail').value) : ''}</div>
    <div style="text-align:right"><b>Payment method</b>${esc($('method').value)}<br>${c.status ? `<span class="badge ${cls}">${c.status}</span>` : ''}</div></div>
-  <div style="overflow-x:auto"><table><thead><tr><th>Description</th><th class="n">Qty</th><th class="n">Unit</th><th class="n">Amount</th></tr></thead><tbody>${rows}</tbody></table></div>
+  ${rows || c.convertedUsd === 0 ? `<section class="receipt-section" aria-label="Services and expenses">
+   <h4>Services &amp; Expenses</h4>
+   <div class="table-wrap"><table><thead><tr><th>Description</th><th class="n">Qty</th><th class="n">Unit</th><th class="n">Amount</th></tr></thead><tbody>${rows}</tbody>
+   <tfoot><tr><td colspan="3">Service total</td><td class="n">${money(c.itemsTotal)}</td></tr></tfoot></table></div>
+  </section>` : ''}
+  ${c.convertedUsd > 0 ? `<section class="receipt-section advertising" aria-label="Advertising expenses">
+   <h4>Advertising Expenses</h4>
+   <table><tbody><tr><td>Ad spend</td><td class="n">${money(c.convertedUsd)}</td></tr>
+   <tr><td>Ad spend tax (${c.manualTax ? 'manual' : c.taxPct + '%'})</td><td class="n">${money(c.tax)}</td></tr></tbody>
+   <tfoot><tr><td>Advertising total</td><td class="n">${money(c.advertisingTotal)}</td></tr></tfoot></table>
+  </section>` : ''}
   <div class="sum">
-   <div><span>Subtotal</span><span>${money(c.gross)}</span></div>
+   <h4>Payment Summary</h4>
+   <div><span>Service total</span><span>${money(c.itemsTotal)}</span></div>
+   ${c.convertedUsd > 0 ? `<div><span>Advertising total</span><span>${money(c.advertisingTotal)}</span></div>` : ''}
    ${c.discount > 0 ? `<div><span>Discount</span><span>−${money(c.discount)}</span></div>` : ''}
-   ${c.convertedUsd > 0 ? `<div><span>Ad spend tax (${c.manualTax ? 'manual' : c.taxPct + '%'})<small class="tax-detail">On ad spend only: ${money(c.convertedUsd)}</small></span><span>${money(c.tax)}</span></div>` : ''}
    ${s.cashout ? `<div><span>Cash-out charge (2%)</span><span>${money(c.cashout)}</span></div>` : ''}
    <div class="g"><span>Grand total</span><span>${money(c.finalTotal)}</span></div>
    <div><span>Amount paid</span><span>${fmt(c.paidEntered, P)}</span></div>
