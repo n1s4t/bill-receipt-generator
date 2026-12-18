@@ -22,12 +22,12 @@ body{margin:0;font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;
 @media(max-width:560px){.grid{grid-template-columns:1fr}}
 .full{grid-column:1/-1}
 label{display:block;font-size:13px;font-weight:600;color:var(--navy2);margin-bottom:4px}
-input,select,textarea{width:100%;padding:10px 12px;border:1px solid #c9d3e6;border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+input,select,textarea{min-width:0;width:100%;padding:10px 12px;border:1px solid #c9d3e6;border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
 input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #b9cdff;border-color:var(--blue)}
 input[readonly]{background:#f1f4fa}
 .hint{font-size:12px;color:var(--mute);margin-top:3px}
-.row{display:grid;grid-template-columns:2fr .8fr 1fr 1fr auto;gap:8px;align-items:end;margin-bottom:10px;padding-bottom:10px;border-bottom:1px dashed var(--line)}
-@media(max-width:620px){.row{grid-template-columns:1fr 1fr}.row .d{grid-column:1/-1}}
+.row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end;margin-bottom:10px;padding-bottom:10px;border-bottom:1px dashed var(--line)}
+@media(max-width:620px){.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row .d{grid-column:1/-1}.row .x{justify-self:end}.sheet{padding:16px}.rh{flex-wrap:wrap}.rh .t{text-align:left}}
 button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--blue);color:#fff}
 button.sec{background:var(--blue-soft);color:var(--navy)}button.dark{background:var(--navy)}button.ghost{background:#fff;border:1px solid #c9d3e6;color:var(--navy)}
 button.x{padding:10px 12px;background:#fdecef;color:var(--bad)}
@@ -40,7 +40,7 @@ button.x{padding:10px 12px;background:#fdecef;color:var(--bad)}
 #errs ul{margin:4px 0 0;padding-left:18px}
 .preview{position:sticky;top:12px}
 @media(max-width:1000px){.preview{position:static}}
-.sheet{background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px;font-variant-numeric:tabular-nums}
+.sheet{overflow-wrap:anywhere;background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px;font-variant-numeric:tabular-nums}
 .rh{display:flex;justify-content:space-between;gap:12px;border-bottom:3px solid var(--navy);padding-bottom:14px;margin-bottom:16px}
 .rh h3{margin:0;font-size:20px;color:var(--navy)}.rh .m{color:var(--mute);font-size:13px}
 .rh .t{text-align:right;font-weight:800;color:var(--navy);font-size:18px}
@@ -50,20 +50,20 @@ table{width:100%;border-collapse:collapse;font-size:13px}
 th{background:var(--navy);color:#fff;text-align:left;padding:8px;font-weight:600}
 th.n,td.n{text-align:right}td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
 .sum{margin:14px 0 0 auto;width:min(100%,320px);font-size:13px}
-.sum div{display:flex;justify-content:space-between;padding:4px 0}
+.sum div{display:flex;justify-content:space-between;gap:12px;padding:4px 0}.sum div> :last-child{text-align:right}.rh>div,.meta>div{min-width:0}
 .sum .g{border-top:2px solid var(--navy);margin-top:6px;padding-top:8px;font-size:16px;font-weight:800;color:var(--navy)}
 .sum .b{background:var(--blue-soft);border-radius:8px;padding:8px;font-weight:800;color:var(--navy)}
 .badge{display:inline-block;padding:3px 10px;border-radius:99px;font-weight:700;font-size:12px}
 .Paid{background:#dcf5ea;color:var(--ok)}.Partially{background:#fff0d1;color:var(--warn)}.Unpaid{background:#fdecef;color:var(--bad)}
 .bar{margin-top:18px;text-align:center}.bar svg{max-width:100%;height:54px}.bar small{display:block;color:var(--mute);font-size:11px;letter-spacing:.08em}
-.note{margin-top:14px;font-size:13px;color:var(--ink)}
+.note{margin-top:14px;font-size:13px;color:var(--ink);white-space:pre-wrap}
 .thanks{margin-top:16px;padding-top:12px;border-top:1px dashed var(--line);text-align:center;color:var(--navy2);font-size:13px}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:99px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.on{opacity:1}
 @media print{
  body{background:#fff}.top,.form,.actions-bar,#errs,#toast,.pn{display:none!important}
  .wrap{display:block;padding:0;max-width:none}.preview{position:static}
- .sheet{border:0;border-radius:0;padding:0}
+ .sheet{border:0;border-radius:0;padding:0}.sheet tr,.sum,.bar{break-inside:avoid}.sheet thead{display:table-header-group}.sheet table{overflow:visible}
  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
@@ -111,8 +111,9 @@ th.n,td.n{text-align:right}td{padding:8px;border-bottom:1px solid var(--line);ve
   <div id="extraBody" hidden style="margin-top:14px">
    <div class="grid">
     <div><label for="usd">USD Amount</label><input id="usd" type="number" min="0" step="0.01" placeholder="0.00"></div>
-    <div><label for="rate">USD to BDT Rate</label><input id="rate" type="number" min="0" step="0.01" placeholder="e.g. 141.70"><div class="hint">Entered by you. Never fetched or changed automatically.</div></div>
-    <div class="full"><label for="taxAmt">Tax (15%)</label><input id="taxAmt" readonly value="0.00" aria-describedby="taxHint"><div class="hint" id="taxHint">Added automatically: 15% of the USD amount after conversion to BDT. Shown in BDT.</div></div>
+    <div><label for="rate">USD to BDT Rate</label><input id="rate" type="number" min="0" step="any" placeholder="e.g. 141.70"><div class="hint">Entered by you. Never fetched or changed automatically.</div></div>
+    <div><label for="taxPct">Tax rate (%)</label><input id="taxPct" type="number" min="0" step="any" value="15" aria-describedby="taxHint"><div class="hint" id="taxHint">Applied only to the converted USD amount. Enter 0 for no tax.</div></div>
+    <div><label for="taxAmt">Tax amount override (BDT)</label><input id="taxAmt" type="number" min="0" step="0.01" placeholder="Calculated automatically"><div class="hint" id="taxAmountHint">Leave blank to use the rate. Enter an amount to override it.</div></div>
    </div>
   </div>
   <p class="hint" id="usdFormula" style="margin:12px 0 0;white-space:pre-line"></p>
@@ -123,7 +124,7 @@ th.n,td.n{text-align:right}td{padding:8px;border-bottom:1px solid var(--line);ve
    <div><label for="discount">Discount <span id="discCur">(BDT)</span></label><input id="discount" type="number" min="0" step="0.01" value="0"></div>
    <div class="full"><div class="toggle"><input type="checkbox" id="cashout"><label for="cashout">Add 2% cash-out charge (on the tax-inclusive total)</label></div></div>
    <div><label for="paid">Amount Paid</label><div style="display:flex;gap:8px"><input id="paid" type="number" min="0" step="0.01" value="0"><select id="paidCur" aria-label="Amount Paid currency" style="width:110px"><option value="BDT">BDT (৳)</option><option value="USD">USD ($)</option><option value="EUR">EUR (€)</option></select></div><div class="hint" id="paidNote"></div></div>
-   <div id="payRateWrap" class="full" hidden><label for="payRate" id="payRateLabel">Conversion rate (optional)</label><input id="payRate" type="number" min="0" step="0.01" placeholder="e.g. 141.70"><div class="hint">Optional. Amount Paid is shown in its own currency and is never converted automatically. Enter a rate only if you want the balance calculated in the receipt currency.</div></div>
+   <div id="payRateWrap" class="full" hidden><label for="payRate" id="payRateLabel">Conversion rate (optional)</label><input id="payRate" type="number" min="0" step="any" placeholder="e.g. 141.70"><div class="hint">Optional. Amount Paid is shown in its own currency and is never converted automatically. Enter a rate only if you want the balance calculated in the receipt currency.</div></div>
   </div>
  </div>
 
@@ -148,9 +149,9 @@ th.n,td.n{text-align:right}td{padding:8px;border-bottom:1px solid var(--line);ve
 <script>
 /* ============ FINANCIAL LOGIC (pure functions, shared by form, preview and print) ============ */
 // Round to 2 decimals (after nudging for float error, e.g. 97.773 -> 97.77).
-const r2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
+const r2 = n => Math.sign(n) * Math.round((Math.abs(n) + Number.EPSILON * Math.max(1, Math.abs(n))) * 100) / 100;
 // Parse any input to a finite, non-negative number; anything invalid becomes 0.
-const num = v => { const n = parseFloat(v); return Number.isFinite(n) && n > 0 ? n : 0; };
+const num = v => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : 0; };
 
 /**
  * The receipt currency S is the currency selected in Services and Expenses. Nothing is converted
@@ -159,7 +160,7 @@ const num = v => { const n = parseFloat(v); return Number.isFinite(n) && n > 0 ?
  *                           included only when S is BDT, and skipped when the section is off)
  * Step 2  gross          = Σ(qty × unit) + convertedUsd    (each expense counted once)
  *         subtotal       = gross − discount                 (discount capped at gross)
- * Step 3  tax            = convertedUsd × 15%  — tax applies ONLY to the converted USD amount,
+ * Step 3  tax            = convertedUsd × the entered tax rate (or the manual tax amount override) — tax applies ONLY to the converted USD amount,
  *                           never to Services and Expenses, and is added nowhere else
  * Step 4  totalWithTax   = subtotal + tax
  * Step 5  cashoutCharge  = totalWithTax × 2%  (only if toggle on; separate from tax, never taxed)
@@ -170,17 +171,20 @@ const num = v => { const n = parseFloat(v); return Number.isFinite(n) && n > 0 ?
  * Every money value is rounded to 2 decimals as it is produced, so the form,
  * preview and print all show identical numbers.
  */
-const TAX_PCT = 15;   // fixed 15% tax, applied only to the converted USD amount
+const DEFAULT_TAX_PCT = 15;
 function calculate(s) {
   const S = s.svcCur, P = s.paidCur;
-  const lines = s.items.map(it => ({...it, amount: r2(num(it.qty) * num(it.unit))}));
+  const lines = s.items.map(it => ({...it, unitPrice: r2(num(it.unit)), amount: r2(num(it.qty) * r2(num(it.unit)))}));
   const itemsTotal = r2(lines.reduce((a, l) => a + l.amount, 0));
-  const usdActive = S === 'BDT';
+  const usdActive = s.extra && S === 'BDT';
   const convertedUsd = usdActive ? r2(num(s.usd) * num(s.rate)) : 0;   // USD amount × your USD to BDT rate
   const gross = r2(itemsTotal + convertedUsd);
   const discount = Math.min(r2(num(s.discount)), gross);
   const subtotal = r2(gross - discount);
-  const tax = r2(convertedUsd * TAX_PCT / 100);
+  const taxPct = num(s.taxPct ?? DEFAULT_TAX_PCT);
+  const autoTax = r2(convertedUsd * (taxPct / 100));
+  const manualTax = convertedUsd > 0 && s.taxAmt != null && String(s.taxAmt).trim() !== '';
+  const tax = convertedUsd > 0 ? (manualTax ? r2(num(s.taxAmt)) : autoTax) : 0;
   const totalWithTax = r2(subtotal + tax);
   const cashout = s.cashout ? r2(totalWithTax * 0.02) : 0;
   const finalTotal = r2(totalWithTax + cashout);
@@ -188,8 +192,8 @@ function calculate(s) {
   const paidInS = P === S || paidEntered === 0 ? paidEntered : (payRate > 0 ? r2(paidEntered * payRate) : null);
   const balance = paidInS === null ? null : r2(finalTotal - paidInS);
   let status = '';
-  if (paidInS !== null) status = finalTotal > 0 && paidInS >= finalTotal ? 'Paid' : paidInS > 0 ? 'Partially Paid' : 'Unpaid';
-  return {lines, itemsTotal, convertedUsd, gross, discount, subtotal, tax, totalWithTax, cashout, finalTotal, paidEntered, paidInS, balance, status, usdActive};
+  if (paidInS !== null) status = gross > 0 && paidInS >= finalTotal ? 'Paid' : paidInS > 0 ? 'Partially Paid' : 'Unpaid';
+  return {lines, itemsTotal, convertedUsd, gross, discount, subtotal, taxPct, autoTax, manualTax, tax, totalWithTax, cashout, finalTotal, paidEntered, paidInS, balance, status, usdActive};
 }
 
 /* ============ STATE & HELPERS ============ */
@@ -209,8 +213,8 @@ function addRow(desc='', qty='1', unit='') {
   const id = ++rowId, div = document.createElement('div');
   div.className = 'row'; div.dataset.id = id;
   div.innerHTML = `<div class="d"><label for="d${id}">Service description</label><input id="d${id}" class="rd" value="${esc(desc)}"></div>
-   <div><label for="q${id}">Qty</label><input id="q${id}" class="rq" type="number" min="0" step="1" value="${qty}"></div>
-   <div><label for="u${id}">Unit price <span class="cc">(BDT)</span></label><input id="u${id}" class="ru" type="number" min="0" step="0.01" value="${unit}"></div>
+   <div><label for="q${id}">Qty</label><input id="q${id}" class="rq" type="number" min="0" step="any" value="${esc(qty)}"></div>
+   <div><label for="u${id}">Unit price <span class="cc">(BDT)</span></label><input id="u${id}" class="ru" type="number" min="0" step="0.01" value="${esc(unit)}"></div>
    <div><label for="a${id}">Amount <span class="cc">(BDT)</span></label><input id="a${id}" class="ra" readonly value="0.00"></div>
    <button type="button" class="x" aria-label="Remove row">✕</button>`;
   div.querySelector('.x').onclick = () => { if (document.querySelectorAll('.row').length > 1) { div.remove(); update(); } else toast('Keep at least one row'); };
@@ -222,6 +226,7 @@ function readState() {
     items: [...document.querySelectorAll('.row')].map(r => ({desc: r.querySelector('.rd').value.trim(), qty: r.querySelector('.rq').value, unit: r.querySelector('.ru').value})),
     // The USD amount counts only when the optional USD section is switched on.
     extra: ex, usd: ex ? $('usd').value : '', rate: ex ? $('rate').value : '',
+    taxPct: $('taxPct').value, taxAmt: $('taxAmt').value,
     discount: $('discount').value, cashout: $('cashout').checked, paid: $('paid').value, payRate: $('payRate').value,
     svcCur: $('svcCur').value, paidCur: $('paidCur').value
   };
@@ -229,13 +234,18 @@ function readState() {
 
 /* ============ VALIDATION ============ */
 function numericErrors() {
-  const e = [], neg = v => v !== '' && !(parseFloat(v) >= 0);
+  const e = [], invalid = el => !el.disabled && (el.validity.badInput || (el.value !== '' && (!Number.isFinite(Number(el.value)) || Number(el.value) < 0 || el.validity.stepMismatch)));
   document.querySelectorAll('.row').forEach((r,i) => {
-    if (neg(r.querySelector('.rq').value)) e.push(`Row ${i+1}: quantity cannot be negative or invalid.`);
-    if (neg(r.querySelector('.ru').value)) e.push(`Row ${i+1}: unit price cannot be negative or invalid.`);
+    if (invalid(r.querySelector('.rq'))) e.push(`Row ${i+1}: quantity cannot be negative or invalid.`);
+    if (invalid(r.querySelector('.ru'))) e.push(`Row ${i+1}: unit price cannot be negative or invalid.`);
   });
-  const ex = $('extraOn').checked;
-  [...(ex ? [['usd','USD Amount'],['rate','USD to BDT Rate']] : []),['discount','Discount'],['paid','Amount paid'],['payRate','Conversion rate']].forEach(([id,n]) => { if (neg($(id).value)) e.push(`${n} cannot be negative or invalid.`); });
+  const ex = $('extraOn').checked && $('svcCur').value === 'BDT';
+  [...(ex ? [['usd','USD Amount'],['rate','USD to BDT Rate'],['taxPct','Tax rate'],['taxAmt','Tax amount']] : []),['discount','Discount'],['paid','Amount paid'],['payRate','Conversion rate']].forEach(([id,n]) => { if (invalid($(id))) e.push(`${n} is invalid. Enter a non-negative number with the allowed decimal precision.`); });
+  if (ex && num($('usd').value) > 0 && $('taxPct').value === '' && $('taxAmt').value === '') e.push('Enter a tax rate (0 for no tax) or a tax amount override.');
+  if (ex && num($('usd').value) === 0 && num($('taxAmt').value) > 0) e.push('A tax amount override requires a USD amount.');
+  const c = calculate(readState());
+  if ([...c.lines.map(l => l.amount), c.gross, c.tax, c.finalTotal, c.paidEntered, c.paidInS, c.balance].some(v => v !== null && (!Number.isFinite(v) || Math.abs(v) > Number.MAX_SAFE_INTEGER / 100))) e.push('Amounts are too large to calculate safely.');
+  if (num($('discount').value) > c.gross) e.push('Discount cannot exceed the subtotal.');
   // The USD to BDT Rate is required only when a USD amount actually joins the (BDT) receipt.
   if (ex && $('svcCur').value === 'BDT' && num($('usd').value) > 0 && num($('rate').value) <= 0) e.push('Enter a USD to BDT Rate greater than 0 to convert the USD Amount.');
   return e;
@@ -261,7 +271,7 @@ function idGraphic(text) {
   let h = 2166136261, bars = '', x = 4;
   for (let i = 0; i < text.length * 3; i++) {
     h = Math.imul(h ^ text.charCodeAt(i % text.length), 16777619) >>> 0;
-    const w = 1 + (h % 3), gap = 1 + ((h >> 4) % 2);
+    const w = 1 + (h % 3), gap = 1 + ((h >>> 4) % 2);
     bars += `<rect x="${x}" y="0" width="${w}" height="50" fill="#0b1b3a"/>`; x += w + gap;
   }
   return `<svg viewBox="0 0 ${x+4} 50" preserveAspectRatio="none" role="img" aria-label="Receipt identifier graphic for ${esc(text)}">${bars}</svg>`;
@@ -271,33 +281,40 @@ function idGraphic(text) {
 function update() {
   // ON: the USD fields are enabled. OFF: they are hidden and disabled, and readState() ignores them.
   const on = $('extraOn').checked;
-  $('extraBody').hidden = !on; $('usd').disabled = !on; $('rate').disabled = !on;
+  $('extraBody').hidden = !on;
+  const usdEnabled = on && $('svcCur').value === 'BDT';
+  ['usd','rate','taxPct','taxAmt'].forEach(id => $(id).disabled = !usdEnabled);
   const s = readState(), c = calculate(s);
   const S = s.svcCur, P = s.paidCur;
   // Currency synchronisation: the receipt uses the currencies actually selected, with no automatic conversion.
   const CS = {BDT:'৳', USD:'$', EUR:'€'};
-  const fmt = (v, cur) => CS[cur] + v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const fmt = (v, cur) => Number.isFinite(v) ? CS[cur] + v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) : '—';
+  const formatRate = v => num(v).toString();
   const money = v => fmt(v, S);                       // receipt amounts: subtotal, discount, tax, cash-out, total, balance
   const warn = [];
   $('payRateWrap').hidden = P === S;
+  $('payRate').disabled = P === S;
   $('payRateLabel').textContent = `${P} to ${S} conversion rate (optional)`;
   $('discCur').textContent = `(${S})`;
   $('svcNote').textContent = `Receipt currency: ${S} (${CS[S]}). Amounts are not converted.`;
   $('paidNote').textContent = P === S || s.paid === '' || num(s.paid) === 0 ? ''
-    : c.paidInS !== null ? `Balance uses ${fmt(num(s.paid), P)} × ${num(s.payRate).toFixed(2)} = ${fmt(c.paidInS, S)}`
+    : c.paidInS !== null ? `Balance uses ${fmt(num(s.paid), P)} × ${formatRate(s.payRate)} = ${fmt(c.paidInS, S)}`
     : 'Shown in ' + P + ' and not converted. Enter a rate below to calculate the balance.';
-  if (s.extra && num(s.usd) > 0 && !c.usdActive) warn.push('The USD amount section adds BDT, so it applies only when Services and Expenses is BDT. It is excluded from this receipt.');
+  if (s.extra && !c.usdActive) warn.push('The USD amount section adds BDT, so it applies only when Services and Expenses is BDT. It is excluded from this receipt.');
   if (P !== S && num(s.paid) > 0 && c.paidInS === null) warn.push(`Amount Paid is in ${P} but the receipt is in ${S}. It is not converted, so the balance is blank until you enter a conversion rate.`);
   $('rateWarn').hidden = !warn.length; $('rateWarn').textContent = warn.join(' ');
-  $('taxAmt').value = c.tax.toFixed(2);
+  $('taxAmt').placeholder = Number.isFinite(c.autoTax) ? c.autoTax.toFixed(2) : '—';
+  $('taxAmountHint').textContent = c.manualTax
+    ? `Using your manual tax amount. Clear it to use the rate (${fmt(c.autoTax, 'BDT')}).`
+    : `Calculated tax: ${fmt(c.autoTax, 'BDT')}. Enter an amount to override it.`;
   $('usdFormula').textContent = s.extra && c.usdActive
-    ? `USD Amount × USD to BDT Rate = ${num(s.usd).toFixed(2)} × ${num(s.rate).toFixed(2)} = ${fmt(c.convertedUsd, 'BDT')} (amount in BDT)\nAmount in BDT × 15% = ${fmt(c.tax, 'BDT')} (tax)\nAmount in BDT + tax = ${fmt(r2(c.convertedUsd + c.tax), 'BDT')} (final total in BDT for the USD amount)`
+    ? `USD Amount × USD to BDT Rate = ${num(s.usd).toFixed(2)} × ${formatRate(s.rate)} = ${fmt(c.convertedUsd, 'BDT')} (amount in BDT)\n${c.manualTax ? 'Manual tax amount' : 'Amount in BDT × ' + c.taxPct + '%'} = ${fmt(c.tax, 'BDT')} (tax)\nAmount in BDT + tax = ${fmt(r2(c.convertedUsd + c.tax), 'BDT')} (final total in BDT for the USD amount)`
     : '';
   document.querySelectorAll('.cc').forEach(x => x.textContent = `(${S})`);
   document.querySelectorAll('.row').forEach((r,i) => r.querySelector('.ra').value = c.lines[i].amount.toFixed(2));
   showErrors(numericErrors());
 
-  const rows = c.lines.filter(l => l.amount > 0 || l.desc).map(l => `<tr><td>${esc(l.desc || 'Service')}</td><td class="n">${num(l.qty)}</td><td class="n">${money(r2(num(l.unit)))}</td><td class="n">${money(l.amount)}</td></tr>`).join('') + (c.convertedUsd > 0 ? `<tr><td>Ad spend</td><td class="n">1</td><td class="n">${money(c.convertedUsd)}</td><td class="n">${money(c.convertedUsd)}</td></tr>` : '');
+  const rows = c.lines.filter(l => l.amount > 0 || l.desc).map(l => `<tr><td>${esc(l.desc || 'Service')}</td><td class="n">${num(l.qty)}</td><td class="n">${money(l.unitPrice)}</td><td class="n">${money(l.amount)}</td></tr>`).join('') + (c.convertedUsd > 0 ? `<tr><td>Ad spend</td><td class="n">1</td><td class="n">${money(c.convertedUsd)}</td><td class="n">${money(c.convertedUsd)}</td></tr>` : '');
   const cls = c.status.split(' ')[0], inv = $('invNo').value;
   const d = $('invDate').value ? new Date($('invDate').value + 'T00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : '—';
 
@@ -310,11 +327,11 @@ function update() {
   <div class="sum">
    <div><span>Subtotal</span><span>${money(c.gross)}</span></div>
    ${c.discount > 0 ? `<div><span>Discount</span><span>−${money(c.discount)}</span></div>` : ''}
-   ${c.tax > 0 ? `<div><span>Tax (${TAX_PCT}%)</span><span>${money(c.tax)}</span></div>` : ''}
+   ${c.convertedUsd > 0 ? `<div><span>Tax (${c.manualTax ? 'manual' : c.taxPct + '%'})</span><span>${money(c.tax)}</span></div>` : ''}
    ${s.cashout ? `<div><span>Cash-out charge (2%)</span><span>${money(c.cashout)}</span></div>` : ''}
    <div class="g"><span>Grand total</span><span>${money(c.finalTotal)}</span></div>
-   <div><span>Amount paid</span><span>${fmt(c.paidEntered, c.paidEntered === 0 ? S : P)}</span></div>
-   ${P !== S && c.paidEntered > 0 && c.paidInS !== null ? `<div><small>Conversion rate</small><small>1 ${P} = ${fmt(num(s.payRate), S)}</small></div>` : ''}
+   <div><span>Amount paid</span><span>${fmt(c.paidEntered, P)}</span></div>
+   ${P !== S && c.paidEntered > 0 && c.paidInS !== null ? `<div><small>Conversion rate</small><small>1 ${P} = ${CS[S]}${formatRate(s.payRate)}</small></div>` : ''}
    <div class="b"><span>${c.balance !== null && c.balance < 0 ? 'Overpaid' : 'Balance due'}</span><span>${c.balance === null ? '—' : money(Math.abs(c.balance))}</span></div>
   </div>
   ${$('notes').value.trim() ? `<div class="note"><b>Notes / reference:</b> ${esc($('notes').value.trim())}</div>` : ''}
@@ -333,7 +350,7 @@ function guarded(fn) {
 function startNew(keepParties) {
   $('invNo').value = newInvoiceNo(); dateTouched = false; $('invDate').value = today();
   $('rows').innerHTML = ''; addRow();
-  ['usd','rate','payRate','notes'].forEach(i => $(i).value = ''); $('extraOn').checked = false; $('discount').value = '0'; $('paid').value = '0';
+  ['usd','rate','taxAmt','payRate','notes'].forEach(i => $(i).value = ''); $('extraOn').checked = false; $('taxPct').value = String(DEFAULT_TAX_PCT); $('discount').value = '0'; $('paid').value = '0';
   $('cashout').checked = false; $('method').value = 'Bank Transfer'; $('svcCur').value = 'BDT'; $('paidCur').value = 'BDT'; prevSvc = 'BDT';
   if (!keepParties) { $('client').value = ''; $('clientEmail').value = ''; }
   update();
@@ -342,7 +359,7 @@ $('invDate').addEventListener('input', () => { dateTouched = true; });
 // The optional USD section has its own independent toggle. Nothing else ever switches it ON or OFF,
 // and choosing USD as a currency never touches it. Switching OFF clears the section's values.
 function onToggle() {
-  if (!$('extraOn').checked) { $('usd').value = ''; $('rate').value = ''; }
+  if (!$('extraOn').checked) { $('usd').value = ''; $('rate').value = ''; $('taxAmt').value = ''; $('taxPct').value = String(DEFAULT_TAX_PCT); }
   update();
 }
 // Keep Amount Paid's currency in step with Services and Expenses until the user picks a different one.
@@ -389,7 +406,11 @@ $('newBtn').onclick = () => { startNew(false); toast('New receipt started'); };
 $('resetBtn').onclick = () => { if (confirm('Reset the whole form, including agency details?')) { $('agency').value='LoR!K Craft'; $('agencyEmail').value=''; startNew(false); } };
 $('copyBtn').onclick = async () => {
   try { await navigator.clipboard.writeText($('invNo').value); }
-  catch(_) { $('invNo').select(); document.execCommand('copy'); }
+  catch(_) {
+    $('invNo').select();
+    try { if (!document.execCommand('copy')) throw new Error('Copy unavailable'); }
+    catch(_) { toast('Copy unavailable. Select and copy the invoice number manually.'); return; }
+  }
   toast('Invoice number copied');
 };
 
